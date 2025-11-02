@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neon Ink Atlas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700&family=Montserrat:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg-gradient: radial-gradient(circle at top, rgba(255, 94, 0, 0.2), rgba(8, 12, 24, 0.85)),
+          linear-gradient(160deg, rgb(8, 12, 24), rgb(6, 9, 18));
+        --panel-bg: rgba(12, 14, 24, 0.72);
+        --panel-border: rgba(255, 153, 102, 0.35);
+        --glass-glow: rgba(255, 123, 0, 0.55);
+        --text-primary: #fefefe;
+        --text-secondary: rgba(255, 238, 228, 0.82);
+        --accent: #ff6b3d;
+        --accent-muted: rgba(255, 107, 61, 0.35);
+        --accent-strong: rgba(255, 145, 71, 0.75);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        font-family: 'Montserrat', sans-serif;
+        background: var(--bg-gradient);
+        color: var(--text-primary);
+        overflow-x: hidden;
+      }
+
+      main {
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-rows: auto 1fr;
+        gap: clamp(1.25rem, 1vw + 1rem, 1.75rem);
+        padding: clamp(1.5rem, 2vw + 1rem, 3rem);
+        max-width: 1440px;
+        margin: 0 auto;
+        width: 100%;
+      }
+
+      header {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1.5rem;
+      }
+
+      .brand {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+
+      .brand h1 {
+        font-family: 'Orbitron', sans-serif;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-size: clamp(2.2rem, 3vw + 1.5rem, 3.5rem);
+        text-shadow: 0 0 18px rgba(255, 107, 61, 0.6);
+      }
+
+      .brand span {
+        font-size: clamp(0.9rem, 1vw + 0.6rem, 1.1rem);
+        color: var(--text-secondary);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      nav {
+        display: flex;
+        gap: clamp(0.75rem, 1vw + 0.5rem, 1.5rem);
+      }
+
+      nav a {
+        position: relative;
+        padding: 0.55rem 1.1rem;
+        border-radius: 9999px;
+        font-size: 0.95rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        text-decoration: none;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        transition: all 200ms ease;
+      }
+
+      nav a::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        border: 1px solid transparent;
+        transition: inherit;
+      }
+
+      nav a:hover,
+      nav a:focus-visible {
+        color: var(--text-primary);
+        text-shadow: 0 0 12px var(--accent);
+      }
+
+      nav a:hover::after,
+      nav a:focus-visible::after {
+        border-color: var(--glass-glow);
+        box-shadow: 0 0 16px var(--glass-glow);
+      }
+
+      .hero {
+        grid-column: 1 / 3;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        padding: clamp(1.5rem, 2vw + 1.5rem, 2.75rem);
+        border-radius: 28px;
+        background: linear-gradient(155deg, rgba(18, 22, 38, 0.95), rgba(18, 22, 38, 0.78));
+        border: 1px solid rgba(255, 107, 61, 0.18);
+        box-shadow: 0 25px 65px rgba(12, 16, 26, 0.55), inset 0 0 48px rgba(255, 107, 61, 0.12);
+        backdrop-filter: blur(12px);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero::before,
+      .hero::after {
+        content: '';
+        position: absolute;
+        width: 65%;
+        height: 65%;
+        border-radius: 50%;
+        pointer-events: none;
+        mix-blend-mode: screen;
+        opacity: 0.25;
+      }
+
+      .hero::before {
+        background: radial-gradient(circle, rgba(255, 107, 61, 0.9), transparent 60%);
+        top: -20%;
+        left: -15%;
+      }
+
+      .hero::after {
+        background: radial-gradient(circle, rgba(80, 145, 255, 0.8), transparent 65%);
+        bottom: -30%;
+        right: -20%;
+      }
+
+      .hero h2 {
+        font-family: 'Orbitron', sans-serif;
+        font-size: clamp(1.9rem, 2.5vw + 1.2rem, 3rem);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .hero p {
+        font-size: clamp(1rem, 1vw + 0.9rem, 1.15rem);
+        color: var(--text-secondary);
+        line-height: 1.65;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-top: 0.25rem;
+      }
+
+      .hero-actions button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.85rem 1.75rem;
+        border-radius: 9999px;
+        border: none;
+        font-size: 0.95rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 200ms ease;
+      }
+
+      .hero-actions button.primary {
+        background: linear-gradient(135deg, rgba(255, 94, 0, 0.92), rgba(255, 154, 94, 0.85));
+        color: #fff;
+        box-shadow: 0 18px 32px rgba(255, 94, 0, 0.35);
+      }
+
+      .hero-actions button.primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 20px 40px rgba(255, 107, 61, 0.45);
+      }
+
+      .hero-actions button.secondary {
+        background: transparent;
+        color: var(--accent-strong);
+        border: 1px solid var(--accent-muted);
+        box-shadow: inset 0 0 18px rgba(255, 107, 61, 0.25);
+      }
+
+      .hero-actions button.secondary:hover {
+        color: var(--text-primary);
+        border-color: var(--accent-strong);
+        box-shadow: inset 0 0 22px rgba(255, 107, 61, 0.35);
+      }
+
+      .spectators {
+        grid-column: 3 / 5;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: clamp(1rem, 1vw + 0.75rem, 1.5rem);
+      }
+
+      .spectator-card {
+        position: relative;
+        border-radius: 22px;
+        padding: 1.25rem;
+        background: var(--panel-bg);
+        border: 1px solid var(--panel-border);
+        box-shadow: 0 18px 38px rgba(6, 8, 14, 0.58), inset 0 0 24px rgba(255, 107, 61, 0.08);
+        backdrop-filter: blur(9px);
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .spectator-card::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        border: 1px solid transparent;
+        pointer-events: none;
+        background: linear-gradient(125deg, rgba(255, 107, 61, 0.45), rgba(255, 107, 61, 0));
+        opacity: 0;
+        transition: opacity 200ms ease;
+      }
+
+      .spectator-card:hover::after {
+        opacity: 0.7;
+      }
+
+      .spectator-card h3 {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 1.1rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+
+      .spectator-card p {
+        font-size: 0.95rem;
+        color: var(--text-secondary);
+        line-height: 1.5;
+      }
+
+      .model-viewer-panel {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: clamp(1.5rem, 2vw + 1rem, 2.75rem);
+        border-radius: 30px;
+        background: rgba(14, 16, 28, 0.82);
+        border: 1px solid rgba(255, 107, 61, 0.16);
+        box-shadow: 0 30px 85px rgba(5, 8, 16, 0.65);
+        padding: clamp(1.75rem, 2vw + 1.5rem, 3rem);
+        backdrop-filter: blur(14px);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .model-viewer-panel::before {
+        content: '';
+        position: absolute;
+        inset: -20%;
+        background: radial-gradient(circle at center, rgba(255, 107, 61, 0.24), transparent 55%);
+        opacity: 0.75;
+        pointer-events: none;
+      }
+
+      .viewer-wrapper {
+        grid-column: span 7;
+        position: relative;
+        border-radius: 24px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 107, 61, 0.22);
+        box-shadow: inset 0 0 42px rgba(255, 107, 61, 0.18), 0 25px 45px rgba(8, 10, 20, 0.65);
+      }
+
+      model-viewer {
+        width: 100%;
+        height: min(70vh, 720px);
+        border-radius: inherit;
+        background: radial-gradient(circle at center, rgba(255, 107, 61, 0.1), rgba(6, 10, 20, 0.96));
+        --poster-color: transparent;
+        --progress-bar-color: var(--accent);
+      }
+
+      .viewer-legend {
+        grid-column: span 5;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        padding: 1rem 0;
+        position: relative;
+      }
+
+      .legend-header {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .legend-header h3 {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 1.45rem;
+        letter-spacing: 0.08em;
+      }
+
+      .legend-header p {
+        color: var(--text-secondary);
+        font-size: 1rem;
+        line-height: 1.65;
+      }
+
+      .legend-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 1rem;
+      }
+
+      .legend-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        padding: 0.85rem 1rem;
+        border-radius: 18px;
+        background: rgba(18, 22, 38, 0.78);
+        border: 1px solid rgba(255, 107, 61, 0.18);
+        box-shadow: inset 0 0 24px rgba(255, 107, 61, 0.12);
+        transition: transform 200ms ease;
+      }
+
+      .legend-item:hover {
+        transform: translateY(-4px);
+      }
+
+      .legend-item strong {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.95rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      .legend-item span {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        line-height: 1.45;
+      }
+
+      .marker {
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        border: 2px solid var(--accent);
+        border-radius: 50%;
+        box-shadow: 0 0 18px rgba(255, 107, 61, 0.85);
+        background: rgba(255, 107, 61, 0.25);
+        cursor: pointer;
+        transition: transform 150ms ease, box-shadow 150ms ease;
+        animation: pulse 2.5s infinite;
+      }
+
+      .marker:hover {
+        transform: scale(1.1);
+        box-shadow: 0 0 22px rgba(255, 145, 71, 0.95);
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 0.9;
+        }
+        50% {
+          transform: scale(1.18);
+          opacity: 0.6;
+        }
+      }
+
+      .marker[data-region='shoulder'] {
+        top: 28%;
+        left: 52%;
+      }
+
+      .marker[data-region='forearm'] {
+        top: 45%;
+        left: 62%;
+      }
+
+      .marker[data-region='chest'] {
+        top: 35%;
+        left: 47%;
+      }
+
+      .marker[data-region='thigh'] {
+        bottom: 30%;
+        left: 52%;
+      }
+
+      .info-panel {
+        position: fixed;
+        inset: auto 5% 5% auto;
+        width: min(320px, 80vw);
+        border-radius: 24px;
+        background: rgba(12, 14, 24, 0.95);
+        border: 1px solid rgba(255, 107, 61, 0.25);
+        box-shadow: 0 25px 45px rgba(2, 4, 8, 0.7);
+        padding: 1.5rem;
+        display: none;
+        flex-direction: column;
+        gap: 0.75rem;
+        backdrop-filter: blur(12px);
+        animation: panelIn 220ms ease;
+        z-index: 40;
+      }
+
+      .info-panel.active {
+        display: flex;
+      }
+
+      .info-panel h4 {
+        font-family: 'Orbitron', sans-serif;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .info-panel p {
+        font-size: 0.95rem;
+        color: var(--text-secondary);
+        line-height: 1.45;
+      }
+
+      .info-panel .levels {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+
+      .info-panel .levels span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .info-panel .levels strong {
+        padding: 0.35rem 0.75rem;
+        border-radius: 12px;
+        background: rgba(255, 107, 61, 0.2);
+        border: 1px solid rgba(255, 107, 61, 0.35);
+        color: var(--accent);
+      }
+
+      @keyframes panelIn {
+        from {
+          transform: translateY(12px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      footer {
+        padding: 2rem;
+        text-align: center;
+        color: rgba(255, 238, 228, 0.6);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+      }
+
+      @media (max-width: 1200px) {
+        main {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .spectators {
+          grid-column: 1 / -1;
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .model-viewer-panel {
+          grid-template-columns: repeat(6, 1fr);
+        }
+
+        .viewer-wrapper {
+          grid-column: span 6;
+        }
+
+        .viewer-legend {
+          grid-column: span 6;
+        }
+      }
+
+      @media (max-width: 768px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+
+        header {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        nav {
+          width: 100%;
+          justify-content: space-between;
+          flex-wrap: wrap;
+        }
+
+        .hero {
+          grid-column: 1 / -1;
+        }
+
+        .spectators {
+          grid-template-columns: 1fr;
+        }
+
+        .model-viewer-panel {
+          grid-template-columns: 1fr;
+        }
+
+        .viewer-wrapper,
+        .viewer-legend {
+          grid-column: 1 / -1;
+        }
+
+        model-viewer {
+          height: min(60vh, 520px);
+        }
+
+        .info-panel {
+          inset: auto 50% 5% 50%;
+          transform: translateX(-50%);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <h1>Neon Ink Atlas</h1>
+          <span>Immersive Tattoo Pain Navigator</span>
+        </div>
+        <nav>
+          <a href="#experience">Experience</a>
+          <a href="#features">Features</a>
+          <a href="#aftercare">Aftercare</a>
+          <a href="#stories">Stories</a>
+          <a href="#signin">Sign In</a>
+        </nav>
+      </header>
+
+      <section class="hero" id="experience">
+        <h2>Rated Best Build of 2025</h2>
+        <p>
+          Explore human-grade 3D anatomy that maps real-world tattoo pain levels, healing phases, and
+          pro-grade aftercare. Orbit, tap, and zoom to reveal immersive guidance engineered by top
+          artists and clinical data scientists.
+        </p>
+        <div class="hero-actions">
+          <button class="primary" id="cta-start">Launch Pain Atlas</button>
+          <button class="secondary" id="cta-signin">Sign In &amp; Save Session</button>
+        </div>
+      </section>
+
+      <section class="spectators" id="features">
+        <article class="spectator-card">
+          <h3>Immersive Mapping</h3>
+          <p>
+            Tap sectional markers to surface nerve density insights, localized pain forecasts, and
+            recommended breathing patterns tailored to each body zone.
+          </p>
+        </article>
+        <article class="spectator-card">
+          <h3>Real User Data</h3>
+          <p>
+            Aggregated from thousands of pro sessions, our heatmaps reflect real-world intensity
+            scores, aftercare best practices, and verified downtime stats.
+          </p>
+        </article>
+        <article class="spectator-card">
+          <h3>Adaptive Coaching</h3>
+          <p>
+            Unlock interactive prompts that prep you for every stage — booking, session, recovery,
+            and longevity rituals for neon vibrancy.
+          </p>
+        </article>
+        <article class="spectator-card">
+          <h3>Every Device Ready</h3>
+          <p>
+            Responsive layouts and cinematic scaling ensure ultra-smooth exploration on mobile,
+            tablet, studio kiosks, and AR headsets.
+          </p>
+        </article>
+      </section>
+
+      <section class="model-viewer-panel" id="aftercare">
+        <div class="viewer-wrapper">
+          <model-viewer
+            id="tattoo-viewer"
+            src="https://modelviewer.dev/assets/ShopifyModels/Hoodie.glb"
+            ar
+            camera-controls
+            disable-zoom="false"
+            exposure="1.2"
+            shadow-intensity="1"
+            shadow-softness="0.7"
+            tone-mapping="filmic"
+            interaction-prompt="auto"
+            min-camera-orbit="auto auto 0.8m"
+            max-camera-orbit="auto auto 1.8m"
+            min-field-of-view="35deg"
+            max-field-of-view="65deg"
+          >
+            <button class="marker" slot="hotspot-1" data-region="shoulder" data-position="0.05 1.45 0.32"></button>
+            <button class="marker" slot="hotspot-2" data-region="forearm" data-position="0.38 1.05 0.15"></button>
+            <button class="marker" slot="hotspot-3" data-region="chest" data-position="-0.12 1.35 0.22"></button>
+            <button class="marker" slot="hotspot-4" data-region="thigh" data-position="0.18 0.65 0.38"></button>
+          </model-viewer>
+        </div>
+        <aside class="viewer-legend">
+          <div class="legend-header">
+            <h3>Sectional Body Intel</h3>
+            <p>
+              Hover the markers or tap on touch screens to summon targeted breakdowns, from pain
+              intensity scoring to pro aftercare routines.
+            </p>
+          </div>
+          <div class="legend-grid" id="stories">
+            <div class="legend-item">
+              <strong>Shoulder Halo</strong>
+              <span>High nerve intersections. Prep with ice baths, inhale holds, and topical numbing.</span>
+            </div>
+            <div class="legend-item">
+              <strong>Forearm Flux</strong>
+              <span>Moderate sting. Rotate hydration infusions, stretch grip tendons, and micro-breathe.</span>
+            </div>
+            <div class="legend-item">
+              <strong>Chest Echo</strong>
+              <span>Peak sensitivity. Leverage anesthetic sprays, guided breathwork, and sound focus.</span>
+            </div>
+            <div class="legend-item">
+              <strong>Thigh Horizon</strong>
+              <span>
+                Deep tissue zones. Warm compress, dynamic movement drills, and supplement-based
+                aftercare.
+              </span>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <section class="info-panel" id="info-panel"></section>
+
+    <footer>
+      Rated the best tattoo pain intelligence build for 2025 — Neon Ink Atlas
+    </footer>
+
+    <script>
+      const infoPanel = document.getElementById('info-panel');
+      const modelViewer = document.getElementById('tattoo-viewer');
+      const markers = Array.from(document.querySelectorAll('.marker'));
+
+      const regionSummaries = {
+        shoulder: {
+          headline: 'Shoulder Halo',
+          summary:
+            'Intersecting nerve clusters create sharp, quick spikes. Recommended breathing: box cadence with four-count holds.',
+          pain: 'Intensity: 8.2 / 10',
+          recovery: 'Recovery: 9 days, moderate swelling. Apply cooling wraps and elevate arm nightly.',
+          aftercare:
+            'Aftercare: Neon-saver serum twice daily, avoid overhead lifts, rebound stretching after 72h.'
+        },
+        forearm: {
+          headline: 'Forearm Flux',
+          summary:
+            'Linear nerves respond well to steady progression. Pain manifests as a warm zing with occasional pulses.',
+          pain: 'Intensity: 6.5 / 10',
+          recovery: 'Recovery: 6 days, light stiffness. Rotate wrist mobility rhythms every hour.',
+          aftercare:
+            'Aftercare: Hydrating foam cleanse, breathable wraps, citrus electrolyte dosing morning and night.'
+        },
+        chest: {
+          headline: 'Chest Echo',
+          summary:
+            'Dense nerve web across sternum produces sustained tingling. Control breath with 4-7-8 method.',
+          pain: 'Intensity: 9.3 / 10',
+          recovery: 'Recovery: 11 days, protective sleep positioning. Use high-flow cooling fans.',
+          aftercare:
+            'Aftercare: Layered gel barriers, slow-release analgesics, red-light sessions for tone vibrancy.'
+        },
+        thigh: {
+          headline: 'Thigh Horizon',
+          summary:
+            'Deeper muscle fibers distribute sensation slowly. Expect dull ache with heat bloom.',
+          pain: 'Intensity: 7.1 / 10',
+          recovery: 'Recovery: 8 days, compression-friendly. Integrate low-impact mobility circuits.',
+          aftercare: 'Aftercare: Magnesium soaks, lymphatic brushing, neon pigment preservation balm.'
+        }
+      };
+
+      function renderPanel(region) {
+        const data = regionSummaries[region];
+        if (!data) return;
+        infoPanel.innerHTML = `
+          <h4>${data.headline}</h4>
+          <p>${data.summary}</p>
+          <div class="levels">
+            <span><strong>${data.pain.split(':')[0]}:</strong> ${data.pain.split(':')[1]}</span>
+            <span><strong>${data.recovery.split(':')[0]}:</strong> ${data.recovery.split(':')[1]}</span>
+          </div>
+          <p>${data.aftercare}</p>
+        `;
+        infoPanel.classList.add('active');
+      }
+
+      markers.forEach((marker) => {
+        marker.addEventListener('click', (event) => {
+          const region = event.currentTarget.dataset.region;
+          renderPanel(region);
+        });
+      });
+
+      modelViewer.addEventListener('dblclick', () => {
+        infoPanel.classList.remove('active');
+      });
+
+      document.getElementById('cta-start').addEventListener('click', () => {
+        modelViewer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      document.getElementById('cta-signin').addEventListener('click', () => {
+        window.location.href = '#signin';
+      });
+    </script>
+  </body>
+</html>
