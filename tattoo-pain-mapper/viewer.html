@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Body Mapper - TattooPain Pro</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+</head>
+<body class="viewer-page">
+    <!-- Animated Background -->
+    <div class="animated-bg">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+
+    <!-- Top Navigation -->
+    <nav class="navbar glass">
+        <div class="nav-container">
+            <div class="logo">
+                <a href="index.html" style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 10px;">
+                    <span class="logo-icon">⚡</span>
+                    <span class="logo-text">TattooPain<span class="highlight">Pro</span></span>
+                </a>
+            </div>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">← Back to Home</a>
+                <button class="btn-primary" onclick="showInstructions()">Instructions</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Viewer Container -->
+    <div class="viewer-container">
+        <!-- Left Sidebar -->
+        <aside class="sidebar sidebar-left glass">
+            <h3 class="sidebar-title">Body Regions</h3>
+            <div class="region-list">
+                <button class="region-btn" onclick="focusRegion('head')">
+                    <span class="region-icon">👤</span>
+                    <span>Head & Face</span>
+                </button>
+                <button class="region-btn" onclick="focusRegion('neck')">
+                    <span class="region-icon">🎯</span>
+                    <span>Neck</span>
+                </button>
+                <button class="region-btn" onclick="focusRegion('chest')">
+                    <span class="region-icon">💪</span>
+                    <span>Chest</span>
+                </button>
+                <button class="region-btn" onclick="focusRegion('arms')">
+                    <span class="region-icon">💪</span>
+                    <span>Arms</span>
+                </button>
+                <button class="region-btn" onclick="focusRegion('hands')">
+                    <span class="region-icon">✋</span>
+                    <span>Hands</span>
+                </button>
+                <button class="region-btn" onclick="focusRegion('back')">
+                    <span class="region-icon">🔄</span>
+                    <span>Back</span>
+                </button>
+                <button class="region-btn" onclick="focusRegion('abdomen')">
+                    <span class="region-icon">⭕</span>
+                    <span>Abdomen</span>
+                </button>
+                <button class="region-btn" onclick="focusRegion('legs')">
+                    <span class="region-icon">🦵</span>
+                    <span>Legs</span>
+                </button>
+                <button class="region-btn" onclick="focusRegion('feet')">
+                    <span class="region-icon">👣</span>
+                    <span>Feet</span>
+                </button>
+            </div>
+            
+            <div class="pain-scale glass">
+                <h4 class="pain-scale-title">Pain Scale</h4>
+                <div class="pain-gradient">
+                    <div class="pain-marker" style="left: 0%;">1</div>
+                    <div class="pain-marker" style="left: 50%;">5</div>
+                    <div class="pain-marker" style="left: 100%;">10</div>
+                </div>
+                <div class="pain-labels">
+                    <span>Minimal</span>
+                    <span>Extreme</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Center Model Viewer -->
+        <main class="model-viewer-section">
+            <div class="viewer-header glass">
+                <h2 class="viewer-title">Interactive 3D Body Map</h2>
+                <p class="viewer-subtitle">Click on any body region to view pain levels and aftercare information</p>
+            </div>
+
+            <div class="model-container glass">
+                <!-- Google Model Viewer -->
+                <model-viewer
+                    id="bodyModel"
+                    src="https://modelviewer.dev/shared-assets/models/Astronaut.glb"
+                    alt="3D Human Body Model"
+                    camera-controls
+                    auto-rotate
+                    rotation-per-second="30deg"
+                    shadow-intensity="1"
+                    environment-image="neutral"
+                    exposure="1"
+                    camera-orbit="0deg 75deg 2.5m"
+                    min-camera-orbit="auto auto 1m"
+                    max-camera-orbit="auto auto 5m"
+                    style="width: 100%; height: 100%;">
+                    
+                    <!-- Interactive Hotspots -->
+                    <button class="hotspot" slot="hotspot-head" data-position="0 1.6 0.1" data-normal="0 1 0" onclick="showPainInfo('head')">
+                        <div class="hotspot-label">Head</div>
+                    </button>
+                    
+                    <button class="hotspot" slot="hotspot-neck" data-position="0 1.4 0.05" data-normal="0 0 1" onclick="showPainInfo('neck')">
+                        <div class="hotspot-label">Neck</div>
+                    </button>
+                    
+                    <button class="hotspot" slot="hotspot-chest" data-position="0 1.2 0.15" data-normal="0 0 1" onclick="showPainInfo('chest')">
+                        <div class="hotspot-label">Chest</div>
+                    </button>
+                    
+                    <button class="hotspot" slot="hotspot-arm-left" data-position="-0.3 1.0 0" data-normal="-1 0 0" onclick="showPainInfo('arms')">
+                        <div class="hotspot-label">Arm</div>
+                    </button>
+                    
+                    <button class="hotspot" slot="hotspot-arm-right" data-position="0.3 1.0 0" data-normal="1 0 0" onclick="showPainInfo('arms')">
+                        <div class="hotspot-label">Arm</div>
+                    </button>
+                    
+                    <button class="hotspot" slot="hotspot-abdomen" data-position="0 0.9 0.1" data-normal="0 0 1" onclick="showPainInfo('abdomen')">
+                        <div class="hotspot-label">Abdomen</div>
+                    </button>
+                    
+                    <button class="hotspot" slot="hotspot-leg-left" data-position="-0.15 0.4 0" data-normal="0 0 1" onclick="showPainInfo('legs')">
+                        <div class="hotspot-label">Leg</div>
+                    </button>
+                    
+                    <button class="hotspot" slot="hotspot-leg-right" data-position="0.15 0.4 0" data-normal="0 0 1" onclick="showPainInfo('legs')">
+                        <div class="hotspot-label">Leg</div>
+                    </button>
+                </model-viewer>
+
+                <div class="model-controls">
+                    <button class="control-btn" onclick="resetCamera()" title="Reset View">
+                        <span>🔄</span>
+                    </button>
+                    <button class="control-btn" onclick="toggleAutoRotate()" title="Toggle Rotation">
+                        <span id="rotateIcon">⏸️</span>
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Sidebar -->
+        <aside class="sidebar sidebar-right glass">
+            <h3 class="sidebar-title">Quick Tips</h3>
+            <div class="tips-container">
+                <div class="tip-card">
+                    <div class="tip-icon">💡</div>
+                    <h4 class="tip-title">Rotate & Zoom</h4>
+                    <p class="tip-text">Click and drag to rotate. Scroll to zoom in/out.</p>
+                </div>
+                <div class="tip-card">
+                    <div class="tip-icon">👆</div>
+                    <h4 class="tip-title">Click Regions</h4>
+                    <p class="tip-text">Tap any body part to see detailed pain information.</p>
+                </div>
+                <div class="tip-card">
+                    <div class="tip-icon">📊</div>
+                    <h4 class="tip-title">Pain Levels</h4>
+                    <p class="tip-text">Based on 500K+ real user experiences.</p>
+                </div>
+                <div class="tip-card">
+                    <div class="tip-icon">🎯</div>
+                    <h4 class="tip-title">Plan Ahead</h4>
+                    <p class="tip-text">Use this tool before your tattoo appointment.</p>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Pain Information Modal -->
+    <div id="painModal" class="modal">
+        <div class="modal-content glass">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <div class="modal-header">
+                <h2 id="modalTitle" class="modal-title">Body Region</h2>
+                <div id="modalPainLevel" class="pain-level-badge">Pain Level: 5/10</div>
+            </div>
+            <div class="modal-body">
+                <div class="info-section">
+                    <h3 class="info-title">📊 Pain Level Details</h3>
+                    <p id="modalPainDescription" class="info-text"></p>
+                    <div class="pain-factors">
+                        <h4 class="factors-title">Why This Pain Level?</h4>
+                        <ul id="modalFactors" class="factors-list"></ul>
+                    </div>
+                </div>
+                
+                <div class="info-section">
+                    <h3 class="info-title">💊 Aftercare Instructions</h3>
+                    <div id="modalAftercare" class="aftercare-content"></div>
+                </div>
+                
+                <div class="info-section">
+                    <h3 class="info-title">💡 Expert Tips</h3>
+                    <ul id="modalTips" class="tips-list"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Instructions Modal -->
+    <div id="instructionsModal" class="modal">
+        <div class="modal-content glass">
+            <button class="modal-close" onclick="closeInstructions()">&times;</button>
+            <div class="modal-header">
+                <h2 class="modal-title">How to Use</h2>
+            </div>
+            <div class="modal-body">
+                <div class="instruction-step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h4>Explore the 3D Model</h4>
+                        <p>Click and drag to rotate the model. Use scroll or pinch to zoom in and out.</p>
+                    </div>
+                </div>
+                <div class="instruction-step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h4>Select Body Regions</h4>
+                        <p>Click on hotspots or use the left sidebar to select specific body regions.</p>
+                    </div>
+                </div>
+                <div class="instruction-step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h4>View Pain Information</h4>
+                        <p>A popup will show pain levels (1-10), factors affecting pain, and aftercare tips.</p>
+                    </div>
+                </div>
+                <div class="instruction-step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h4>Plan Your Tattoo</h4>
+                        <p>Use this information to make informed decisions about your tattoo placement.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="viewer.js"></script>
+</body>
+</html>
